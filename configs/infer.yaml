@@ -1,0 +1,40 @@
+# 推理配置文件 (用于推理已训练的模型)
+
+# 模型路径配置
+model:
+  base_model_dir: "D:\\推特数据爬取\\CyberGong\\models\\Qwen2.5-1.5B"
+  trained_model_dir: "./models/trained-global-model"  # 训练后的模型目录
+  adapter_dir: "./models/your-persona-lora"  # 可选的LoRA适配器
+
+# 量化配置 (推理时使用)
+quantization:
+  use_4bit: false        # RTX 3060 推荐使用4-bit量化
+  use_8bit: false
+  compute_dtype: bfloat16     # 计算精度
+  quant_type: nf4             # 量化类型
+
+# 生成参数
+generation:
+  max_new_tokens: 64      # 最大生成长度
+  temperature: 0.4            # 温度 (0.0-2.0)
+  top_p: 0.9                  # Top-P 采样
+  top_k: 50                   # Top-K 采样
+  repetition_penalty: 2     # 重复惩罚
+  do_sample: true             # 是否采样
+  num_beams: 1                # Beam search (1=贪婪)
+
+# 聊天参数
+chat:
+  system_prompt: "You are a helpful assistant with a unique personal style."
+  max_history_length: 10
+  timeout: 120
+
+# 日志配置
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# 设备配置
+device:
+  device_map: auto            # 自动分配设备
+  offload_folder: ./offload   # 显存不足时的离线存储

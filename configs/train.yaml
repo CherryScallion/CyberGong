@@ -1,0 +1,80 @@
+# 全局训练配置文件
+
+# 模型配置
+model:
+  base_model_dir: "D:/推特数据爬取/CyberGong/models/Qwen2.5-1.5B"
+  output_dir: "./models/trained-global-model"
+
+# 数据配置
+data:
+  training_file: "D:/推特数据爬取/CyberGong/data/training_dataset.jsonl"
+  max_length: 400
+  validation_split: 0.1
+
+# 量化配置 (训练时尽量启用 4-bit 以适配 6GB GPU)
+quantization:
+  use_4bit: false
+  use_8bit: true
+
+# 训练参数 (激进设置)
+training:
+  # 核心参数
+  num_train_epochs: 10
+  learning_rate: 5e-5  # 激进的学习率 (原 2e-5)
+  weight_decay: 0.01
+
+  # 批次和梯度
+  per_device_train_batch_size: 4  # RTX 3060 6GB 限制
+  gradient_accumulation_steps: 16  # 有效批次大小 = 1 * 16 = 16
+  max_grad_norm: 1.0
+
+  # 学习率调度
+  warmup_steps: 100
+  lr_scheduler_type: "cosine"  # cosine 调度更激进
+
+  # 优化器
+  optim: "paged_adamw_8bit"
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1e-8
+
+  # 精度和内存
+  fp16: true  # 混合精度训练
+  bf16: false  # RTX 3060 不支持 bf16
+  gradient_checkpointing: true  # 节省显存
+
+  # 日志和保存
+  logging_steps: 10
+  save_steps: 500
+  save_total_limit: 3
+  save_strategy: "steps"
+  evaluation_strategy: "no"
+
+  # 其他
+  dataloader_num_workers: 0  # Windows 下设为 0
+  remove_unused_columns: false
+  report_to: "none"  # 禁用 wandb/tensorboard
+
+# PEFT 配置 (可选，如果想用 LoRA 而不是全局训练)
+peft:
+  r: 16  # LoRA 秩 (激进设置)
+  lora_alpha: 32  # LoRA alpha
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: "CAUSAL_LM"
+
+# 数据格式说明
+# training_dataset.jsonl 格式示例:
+# {"text": "这是训练文本"}
+# 或
+# {"input": "用户输入", "output": "模型输出"}
+# 或
+# {"prompt": "提示词", "response": "回复"}
